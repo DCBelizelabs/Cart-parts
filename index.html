@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Parts</title>
+<style>
+body{background:#111;color:#fff;font-family:Arial;padding:15px}
+h1{text-align:center;color:#00e676}
+input{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:0;font-size:16px}
+button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;color:#fff;font-size:17px;font-weight:bold}
+.card{background:#222;padding:12px;border-radius:10px;margin-top:10px}
+.small{color:#aaa;font-size:13px}
+</style>
+</head>
+<body>
+<h1>MY PARTS</h1>
+<input id="search" placeholder="Type part name to check..." onkeyup="showParts()">
+<p id="msg" style="text-align:center;color:#ff5252"></p>
+<hr>
+<input id="name" placeholder="Part Name">
+<input id="car" placeholder="Car">
+<input id="qty" type="number" placeholder="Quantity" value="1">
+<input id="price" placeholder="Price">
+<button onclick="addPart()">ADD PART</button>
+<div id="list"></div>
+
+<script>
+var parts = [];
+try{ parts = JSON.parse(localStorage.getItem("myparts") || "[]"); }catch(e){ parts = []; }
+
+function addPart(){
+  var n = document.getElementById("name").value;
+  if(n === ""){ alert("Type part name first"); return; }
+  var newPart = {
+    name: n,
+    car: document.getElementById("car").value,
+    qty: document.getElementById("qty").value,
+    price: document.getElementById("price").value
+  };
+  parts.push(newPart);
+  localStorage.setItem("myparts", JSON.stringify(parts));
+  document.getElementById("name").value = "";
+  document.getElementById("car").value = "";
+  document.getElementById("price").value = "";
+  showParts();
+  alert("Saved: " + n);
+}
+
+function showParts(){
+  var q = document.getElementById("search").value.toLowerCase();
+  var list = document.getElementById("list");
+  var msg = document.getElementById("msg");
+  list.innerHTML = "";
+  msg.innerHTML = "";
+  var found = 0;
+  for(var i=0;i<parts.length;i++){
+    var p = parts[i];
+    if(p.name.toLowerCase().indexOf(q) !== -1 || p.car.toLowerCase().indexOf(q) !== -1){
+      found++;
+      var div = document.createElement("div");
+      div.className = "card";
+      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>" + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + " <button onclick='delPart("+i+")' style='background:red;margin-top:8px'>Delete</button>";
+      list.appendChild(div);
+    }
+  }
+  if(q !== "" && found === 0){
+    msg.innerHTML = "NOT AVAILABLE";
+  }
+}
+
+function delPart(i){
+  parts.splice(i,1);
+  localStorage.setItem("myparts", JSON.stringify(parts));
+  showParts();
+}
+showParts();
+</script>
+</body>
+</html>
