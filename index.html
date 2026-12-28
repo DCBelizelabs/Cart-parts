@@ -9,18 +9,21 @@ h1{text-align:center;color:#00e676}
 input{width:100%;padding:13px;margin:5px 0;border-radius:8px;border:0;font-size:16px}
 button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;color:#fff;font-size:17px;font-weight:bold}
 .searchBtn{background:#00c853;color:#fff;font-size:18px;margin-top:2px;border:2px solid #00e676}
-.card{background:#222;padding:12px;border-radius:10px;margin-top:10px}
+.card{background:#222;padding:12px;border-radius:10px;margin-top:10px;position:relative}
 .small{color:#aaa;font-size:13px}
 .hint{text-align:center;color:#888;margin-top:20px}
 .editBtn{background:#2196f3;margin-top:8px}
 .delBtn{background:#ff1744;margin-top:8px}
+.xBtn{position:absolute;top:5px;right:8px;width:32px;padding:5px;background:#444;color:#fff;border-radius:50%;font-size:16px}
+.clearBtn{background:#333;margin-top:5px;font-size:14px;padding:10px}
 </style>
 </head>
 <body>
 <h1>MY PARTS</h1>
 
 <input id="search" placeholder="Type part name...">
-<button class="searchBtn" onclick="showParts()">🔍 SEARCH</button>
+<button class="searchBtn" onclick="showParts()">SEARCH</button>
+<button class="clearBtn" onclick="clearSearch()">✖ CLEAR SEARCH</button>
 
 <p id="msg" style="text-align:center;color:#ff5252"></p>
 <div id="list"></div>
@@ -45,10 +48,10 @@ function addPart(){
   if(n === ""){ alert("Type part name first"); return; }
   var newPart = {
     name: n,
-    partnum: document.getElementById("partnum").value,
-    car: document.getElementById("car").value,
+    partnum: document.getElementById("partnum").value || "",
+    car: document.getElementById("car").value || "",
     qty: document.getElementById("qty").value,
-    price: document.getElementById("price").value
+    price: document.getElementById("price").value || ""
   };
   parts.push(newPart);
   localStorage.setItem("myparts", JSON.stringify(parts));
@@ -57,6 +60,17 @@ function addPart(){
   document.getElementById("car").value = "";
   document.getElementById("price").value = "";
   alert("Saved: " + n);
+}
+
+function clearSearch(){
+  document.getElementById("search").value = "";
+  document.getElementById("list").innerHTML = "";
+  document.getElementById("msg").innerHTML = "";
+  document.getElementById("hint").style.display = "block";
+}
+
+function closeCard(btn){
+  btn.parentNode.style.display = "none";
 }
 
 function showParts(){
@@ -75,6 +89,9 @@ function showParts(){
   var found = 0;
   for(var i=0;i<parts.length;i++){
     var p = parts[i];
+    p.partnum = p.partnum || "";
+    p.car = p.car || "";
+    p.price = p.price || "";
     var searchText = (p.name + " " + p.partnum + " " + p.car).toLowerCase();
     if(searchText.indexOf(q) !== -1){
       found++;
@@ -87,7 +104,7 @@ function showParts(){
       } else {
         actionBtn = "<button class='delBtn' onclick='delPart("+i+")'>Delete</button>";
       }
-      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>Part #: " + p.partnum + " | " + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + "<br>" + actionBtn;
+      div.innerHTML = "<button class='xBtn' onclick='closeCard(this)'>✖</button><b>" + p.name + "</b><br><span class='small'>Part #: " + p.partnum + " | " + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + "<br>" + actionBtn;
       list.appendChild(div);
     }
   }
