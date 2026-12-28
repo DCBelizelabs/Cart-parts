@@ -8,10 +8,12 @@ body{background:#111;color:#fff;font-family:Arial;padding:15px}
 h1{text-align:center;color:#00e676}
 input{width:100%;padding:13px;margin:5px 0;border-radius:8px;border:0;font-size:16px}
 button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;color:#fff;font-size:17px;font-weight:bold}
-.searchBtn{background:#ff9800;color:#000;font-size:18px;margin-top:2px}
+.searchBtn{background:#00c853;color:#fff;font-size:18px;margin-top:2px;border:2px solid #00e676}
 .card{background:#222;padding:12px;border-radius:10px;margin-top:10px}
 .small{color:#aaa;font-size:13px}
 .hint{text-align:center;color:#888;margin-top:20px}
+.editBtn{background:#2196f3;margin-top:8px}
+.delBtn{background:#ff1744;margin-top:8px}
 </style>
 </head>
 <body>
@@ -78,7 +80,14 @@ function showParts(){
       found++;
       var div = document.createElement("div");
       div.className = "card";
-      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>Part #: " + p.partnum + " | " + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + " <br><button onclick='delPart("+i+")' style='background:red;margin-top:8px'>Delete</button>";
+      var qtyNum = parseInt(p.qty) || 0;
+      var actionBtn = "";
+      if(qtyNum > 1){
+        actionBtn = "<button class='editBtn' onclick='editQty("+i+")'>EDIT QUANTITY</button>";
+      } else {
+        actionBtn = "<button class='delBtn' onclick='delPart("+i+")'>Delete</button>";
+      }
+      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>Part #: " + p.partnum + " | " + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + "<br>" + actionBtn;
       list.appendChild(div);
     }
   }
@@ -87,10 +96,22 @@ function showParts(){
   }
 }
 
-function delPart(i){
-  parts.splice(i,1);
+function editQty(i){
+  var current = parts[i].qty;
+  var newQty = prompt("Edit quantity for " + parts[i].name + ":", current);
+  if(newQty === null) return;
+  if(newQty === "") return;
+  parts[i].qty = newQty;
   localStorage.setItem("myparts", JSON.stringify(parts));
   showParts();
+}
+
+function delPart(i){
+  if(confirm("Delete this part?")){
+    parts.splice(i,1);
+    localStorage.setItem("myparts", JSON.stringify(parts));
+    showParts();
+  }
 }
 </script>
 </body>
