@@ -6,23 +6,33 @@
 <style>
 body{background:#111;color:#fff;font-family:Arial;padding:15px}
 h1{text-align:center;color:#00e676}
-input{width:100%;padding:12px;margin:5px 0;border-radius:8px;border:0;font-size:16px}
+input{width:100%;padding:13px;margin:5px 0;border-radius:8px;border:0;font-size:16px}
 button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;color:#fff;font-size:17px;font-weight:bold}
+.searchBtn{background:#ff9800;color:#000;font-size:18px;margin-top:2px}
 .card{background:#222;padding:12px;border-radius:10px;margin-top:10px}
 .small{color:#aaa;font-size:13px}
+.hint{text-align:center;color:#888;margin-top:20px}
 </style>
 </head>
 <body>
 <h1>MY PARTS</h1>
-<input id="search" placeholder="Type part name to check..." onkeyup="showParts()">
+
+<input id="search" placeholder="Type part name...">
+<button class="searchBtn" onclick="showParts()">🔍 SEARCH</button>
+
 <p id="msg" style="text-align:center;color:#ff5252"></p>
+<div id="list"></div>
+<p id="hint" class="hint">Type a part name or part number above and tap SEARCH to check</p>
+
 <hr>
+
+<h3 style="text-align:center">ADD NEW PART</h3>
 <input id="name" placeholder="Part Name">
+<input id="partnum" placeholder="Part Number">
 <input id="car" placeholder="Car">
 <input id="qty" type="number" placeholder="Quantity" value="1">
 <input id="price" placeholder="Price">
 <button onclick="addPart()">ADD PART</button>
-<div id="list"></div>
 
 <script>
 var parts = [];
@@ -33,6 +43,7 @@ function addPart(){
   if(n === ""){ alert("Type part name first"); return; }
   var newPart = {
     name: n,
+    partnum: document.getElementById("partnum").value,
     car: document.getElementById("car").value,
     qty: document.getElementById("qty").value,
     price: document.getElementById("price").value
@@ -40,30 +51,38 @@ function addPart(){
   parts.push(newPart);
   localStorage.setItem("myparts", JSON.stringify(parts));
   document.getElementById("name").value = "";
+  document.getElementById("partnum").value = "";
   document.getElementById("car").value = "";
   document.getElementById("price").value = "";
-  showParts();
   alert("Saved: " + n);
 }
 
 function showParts(){
-  var q = document.getElementById("search").value.toLowerCase();
+  var q = document.getElementById("search").value.toLowerCase().trim();
   var list = document.getElementById("list");
   var msg = document.getElementById("msg");
+  var hint = document.getElementById("hint");
   list.innerHTML = "";
   msg.innerHTML = "";
+  if(q === ""){
+    hint.style.display = "block";
+    hint.innerHTML = "Type a part name or part number above and tap SEARCH to check";
+    return;
+  }
+  hint.style.display = "none";
   var found = 0;
   for(var i=0;i<parts.length;i++){
     var p = parts[i];
-    if(p.name.toLowerCase().indexOf(q) !== -1 || p.car.toLowerCase().indexOf(q) !== -1){
+    var searchText = (p.name + " " + p.partnum + " " + p.car).toLowerCase();
+    if(searchText.indexOf(q) !== -1){
       found++;
       var div = document.createElement("div");
       div.className = "card";
-      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>" + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + " <button onclick='delPart("+i+")' style='background:red;margin-top:8px'>Delete</button>";
+      div.innerHTML = "<b>" + p.name + "</b><br><span class='small'>Part #: " + p.partnum + " | " + p.car + " - $" + p.price + "</span><br>Qty: " + p.qty + " <br><button onclick='delPart("+i+")' style='background:red;margin-top:8px'>Delete</button>";
       list.appendChild(div);
     }
   }
-  if(q !== "" && found === 0){
+  if(found === 0){
     msg.innerHTML = "NOT AVAILABLE";
   }
 }
@@ -73,7 +92,6 @@ function delPart(i){
   localStorage.setItem("myparts", JSON.stringify(parts));
   showParts();
 }
-showParts();
 </script>
 </body>
 </html>
