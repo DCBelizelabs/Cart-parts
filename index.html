@@ -14,19 +14,19 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;col
 .hint{text-align:center;color:#888;margin-top:20px}
 .editBtn{background:#2196f3;margin-top:8px}
 .delBtn{background:#ff1744;margin-top:8px}
-.xBtn{position:absolute;top:5px;right:8px;width:32px;padding:5px;background:#444;color:#fff;border-radius:50%;font-size:16px}
+.xBtn{position:absolute;top:5px;right:8px;width:32px;padding:5px;background:#ff1744;color:#fff;border-radius:50%;font-size:16px;border:2px solid #fff}
 .clearBtn{background:#333;margin-top:5px;font-size:14px;padding:10px}
 </style>
 </head>
 <body>
 <h1>MY PARTS</h1>
 
-<input id="search" placeholder="Type part name...">
-<button class="searchBtn" onclick="showParts()">SEARCH</button>
+<input id="search" placeholder="Type part name..." oninput="showParts()">
+<button class="searchBtn" onclick="showParts()"> SEARCH</button>
 
 <p id="msg" style="text-align:center;color:#ff5252"></p>
 <div id="list"></div>
-<p id="hint" class="hint">Type a part name or part number above and tap SEARCH to check</p>
+<p id="hint" class="hint">Just start typing - it will find it even if you spell it a little wrong</p>
 
 <hr>
 
@@ -41,6 +41,47 @@ button{width:100%;padding:13px;border:0;border-radius:8px;background:#00c853;col
 <script>
 var parts = [];
 try{ parts = JSON.parse(localStorage.getItem("myparts") || "[]"); }catch(e){ parts = []; }
+
+function clean(s){
+  return (s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+
+function levenshtein(a,b){
+  if(a.length===0) return b.length;
+  if(b.length===0) return a.length;
+  var matrix=[];
+  for(var i=0;i<=b.length;i++){ matrix[i]=[i]; }
+  for(var j=0;j<=a.length;j++){ matrix[0][j]=j; }
+  for(var i=1;i<=b.length;i++){
+    for(var j=1;j<=a.length;j++){
+      if(b.charAt(i-1)===a.charAt(j-1)){ matrix[i][j]=matrix[i-1][j-1]; }
+      else{ matrix[i][j]=Math.min(matrix[i-1][j-1]+1, Math.min(matrix[i][j-1]+1, matrix[i-1][j]+1)); }
+    }
+  }
+  return matrix[b.length][a.length];
+}
+
+function isMatch(query, text){
+  var q = clean(query);
+  var t = clean(text);
+  if(q==="") return false;
+  if(t.indexOf(q)!==-1) return true;
+  // NEW: Check whole name together - so "earbag" finds "Air bag"
+  // airbag vs earbag = only 2 letters off, so it matches
+  var distFull = levenshtein(q, t);
+  if(distFull <= 3 && t.length >= 4) return true;
+  // Also check each word
+  var words = text.toLowerCase().split(" ");
+  for(var w=0; w<words.length; w++){
+    var cw = clean(words[w]);
+    if(cw==="") continue;
+    if(cw.indexOf(q.substring(0,3))===0 && q.length>=3) return true;
+    var dist = levenshtein(q, cw);
+    if(dist <= 2 && cw.length >= 4) return true;
+    if(dist <= 1 && cw.length < 4) return true;
+  }
+  return false;
+}
 
 function addPart(){
   var n = document.getElementById("name").value;
@@ -73,7 +114,7 @@ function closeCard(btn){
 }
 
 function showParts(){
-  var q = document.getElementById("search").value.toLowerCase().trim();
+  var q = document.getElementById("search").value.trim();
   var list = document.getElementById("list");
   var msg = document.getElementById("msg");
   var hint = document.getElementById("hint");
@@ -81,7 +122,7 @@ function showParts(){
   msg.innerHTML = "";
   if(q === ""){
     hint.style.display = "block";
-    hint.innerHTML = "Type a part name or part number above and tap SEARCH to check";
+    hint.innerHTML = "Just start typing - it will find it even if you spell it a little wrong";
     return;
   }
   hint.style.display = "none";
@@ -91,8 +132,8 @@ function showParts(){
     p.partnum = p.partnum || "";
     p.car = p.car || "";
     p.price = p.price || "";
-    var searchText = (p.name + " " + p.partnum + " " + p.car).toLowerCase();
-    if(searchText.indexOf(q) !== -1){
+    var searchText = p.name + " " + p.partnum + " " + p.car;
+    if(isMatch(q, searchText)){
       found++;
       var div = document.createElement("div");
       div.className = "card";
